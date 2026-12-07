@@ -92,6 +92,10 @@ The `/v1` endpoints are rate limited per client. At most 5,000 tests are alive a
 
 The data is not in this repository. `npm run fetch-data` downloads it.
 
+## Contact
+
+Questions and bug reports go to GitHub issues. Report a security problem privately to info@dev2rev.pt instead of opening an issue.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The IP data keeps its own licences, listed above.
