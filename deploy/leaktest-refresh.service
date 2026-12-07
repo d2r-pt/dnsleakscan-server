@@ -1,0 +1,11 @@
+# Monthly IP data refresh for leaktest. Install to /etc/systemd/system/ with leaktest-refresh.timer
+# and the script at /usr/local/sbin/leaktest-refresh. See README.md.
+[Unit]
+Description=Refresh the leaktest IP data and restart leaktest
+Wants=network-online.target
+After=network-online.target leaktest.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/leaktest-refresh
+TimeoutStartSec=20min

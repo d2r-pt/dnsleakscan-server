@@ -1,0 +1,18 @@
+# Build from the repository root:
+#   sudo podman build -f deploy/Containerfile --ignorefile deploy/Containerfile.ignore -t localhost/leaktest:latest .
+FROM docker.io/library/node:26.10.0-slim@sha256:899ac4c751888623eda5a4f367cee435d5a3ca277ce866d101fa99b80562d420 AS deps
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+
+FROM docker.io/library/node:26.10.0-slim@sha256:899ac4c751888623eda5a4f367cee435d5a3ca277ce866d101fa99b80562d420
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=deps /src/node_modules node_modules
+COPY package.json package.json
+COPY src src
+# The monthly refresh runs the fetch inside this image, so the host needs no Node.
+COPY scripts/fetch-data.ts scripts/fetch-data.ts
+# The IP data is mounted read-only from the host at /app/data. See README.md.
+USER 10001:10001
+CMD ["node", "src/main.ts"]

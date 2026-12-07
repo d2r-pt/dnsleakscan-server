@@ -1,0 +1,28 @@
+{
+  "name": "leaktest",
+  "version": "1.0.0",
+  "description": "Authoritative DNS server and HTTP API behind the DNS Leak Scan test",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "dev": "DNS_PORT=5300 API_PORT=8787 DNS_HOST=127.0.0.1 ANSWER_V4=127.0.0.1 ALLOWED_ORIGINS=http://localhost:4324 TRUST_PROXY=none node src/main.ts",
+    "fetch-data": "node scripts/fetch-data.ts",
+    "check": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "mmdb-lib": "3.0.5"
+  },
+  "devDependencies": {
+    "@types/dns-packet": "5.6.5",
+    "@types/node": "26.6.6",
+    "dns-packet": "5.6.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

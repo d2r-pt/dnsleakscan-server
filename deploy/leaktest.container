@@ -1,0 +1,52 @@
+# Podman quadlet for leaktest. Copy to /etc/containers/systemd/ and run
+# `systemctl daemon-reload && systemctl start leaktest`. Fill in the <...> values first.
+[Unit]
+Description=DNS Leak Scan test service (authoritative DNS for the test zone, plus the API)
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=localhost/leaktest:latest
+ContainerName=leaktest
+# Host networking keeps each resolver's real source address. Rootless port forwarding can
+# replace it with a gateway address, and then every test would report the same resolver.
+Network=host
+User=10001
+Group=10001
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=ALL
+AddCapability=CAP_NET_BIND_SERVICE
+Volume=/opt/leaktest/data:/app/data:ro,Z
+Environment=ZONE=<test zone, for example t.example.com>
+Environment=NS_NAME=<name server, for example ns1.example.com>
+Environment=HOSTMASTER=<SOA contact, for example hostmaster.example.com>
+Environment=ANSWER_V4=<server public IPv4>
+Environment=ANSWER_V6=<server public IPv6>
+Environment=DNS_HOST=<server public IPv4>,<server public IPv6>
+Environment=DNS_PORT=53
+Environment=API_HOST=127.0.0.1
+Environment=API_PORT=8787
+Environment=ALLOWED_ORIGINS=<origin of the web page, for example https://example.com>
+# Set when cloudflared on this host forwards the public API hostname to 127.0.0.1:8787.
+Environment=TRUST_PROXY=loopback
+# Exec form, because quadlet drops the closing inner quote of a shell-form command and the check then always fails.
+# Liveness only. A 503 means a DNS listener is gone, which only a restart fixes. Readiness is /readyz.
+HealthCmd=["node", "-e", "fetch('http://127.0.0.1:8787/healthz', { signal: AbortSignal.timeout(3000) }).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=30s
+# Kill on a failed check so Restart= in [Service] brings the unit back.
+HealthOnFailure=kill
+# Measured peak at the 5,000-test cap with DB-IP City Lite: 373 MB RSS. Country Lite: 260 MB.
+PodmanArgs=--memory=450m --memory-swap=450m --ulimit=core=0
+
+[Service]
+# Core dumps would write test data held in memory to disk.
+LimitCORE=0
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

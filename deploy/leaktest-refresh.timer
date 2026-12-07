@@ -1,0 +1,11 @@
+[Unit]
+Description=Monthly leaktest IP data refresh
+
+[Timer]
+# DB-IP Lite publishes during the first days of the month. The fetch falls back to last month if it is not out yet.
+OnCalendar=*-*-03 04:00:00 UTC
+RandomizedDelaySec=30m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
